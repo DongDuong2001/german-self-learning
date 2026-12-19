@@ -10,12 +10,14 @@
 	let level = $state<Level | ''>('');
 	let article = $state<Article>('');
 	let search = $state('');
+	let category = $state('');
+	const categories = $derived([...new Set(($words ?? []).map((w) => w.category).filter(Boolean))].sort());
 	let editing = $state<Vocab | null>(null);
 
 	const shown = $derived.by(() => {
 		const q = fold(search);
 		return ($words ?? [])
-			.filter((w) => (!level || w.level === level) && (!article || w.article === article))
+			.filter((w) => (!level || w.level === level) && (!article || w.article === article) && (!category || w.category === category))
 			.filter((w) => !q || fold(`${w.article} ${w.word} ${w.meaning} ${w.category}`).includes(q))
 			.sort((a, b) => a.word.localeCompare(b.word, 'de'));
 	});
@@ -34,6 +36,12 @@
 <div class="mt-6 flex flex-wrap items-end gap-x-6 gap-y-3 border-b border-ink pb-4">
 	<label class="label min-w-48 flex-1">Search
 		<input type="search" class="field text-base normal-case tracking-normal text-ink" bind:value={search} placeholder="Tisch, cái bàn…" />
+	</label>
+	<label class="label">Category
+		<select class="field text-base text-ink" bind:value={category}>
+			<option class="bg-paper" value="">All</option>
+			{#each categories as c (c)}<option class="bg-paper">{c}</option>{/each}
+		</select>
 	</label>
 	<label class="label">Level
 		<select class="field text-base text-ink" bind:value={level}>
