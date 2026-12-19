@@ -1,63 +1,61 @@
-// SM-2 ease formula, with four buttons and a 10-minute relearning step.
+// SM-2 ease formula with four buttons, scheduled in whole local days.
 export const RATINGS = ['again', 'hard', 'good', 'easy'] as const;
 export type Rating = (typeof RATINGS)[number];
 
 export interface SrsState {
-	ease: number;
-	/** days; fractions are sub-day steps */
+	easeFactor: number;
+	/** days; 0 = again today */
 	interval: number;
-	reps: number;
-	lapses: number;
-	/** epoch ms */
-	due: number;
+	repetition: number;
+	/** local YYYY-MM-DD */
+	nextReview: string;
 }
 
 export const MIN_EASE = 1.3;
 const MAX_INTERVAL = 36500;
-const DAY = 86_400_000;
 const QUALITY: Record<Rating, number> = { again: 2, hard: 3, good: 4, easy: 5 };
 
-export function newSrs(now = Date.now()): SrsState {
-	return { ease: 2.5, interval: 0, reps: 0, lapses: 0, due: now };
-}
+export const localDate = (d: Date | number = new Date()) => {
+	const x = new Date(d);
+	const pad = (n: number) => String(n).padStart(2, '0');
+	return `${x.getFullYear()}-${pad(x.getMonth() + 1)}-${pad(x.getDate())}`;
+};
 
-function intervals({ reps, interval, ease }: SrsState): Record<Rating, number> {
-	const again = 10 / 1440;
-	if (reps === 0) return { again, hard: 0.5, good: 1, easy: 4 };
-	if (reps === 1) return { again, hard: 3, good: 6, easy: 8 };
-	const hard = Math.max(Math.round(interval * 1.2), Math.floor(interval) + 1);
-	const good = Math.max(Math.round(interval * ease), hard + 1);
-	const easy = Math.max(Math.round(interval * ease * 1.3), good + 1);
-	return { again, hard, good, easy };
-}
-
-/** Day-long intervals fall due at local midnight, so "1d" means "tomorrow", not "in 24h". */
-function dueAt(now: number, days: number): number {
-	if (days < 1) return now + Math.round(days * DAY);
+export function addDays(now: Date | number, days: number): Date {
 	const d = new Date(now);
-	d.setHours(0, 0, 0, 0);
+	d.setHours(12, 0, 0, 0); // noon keeps daylight saving from shifting the date
 	d.setDate(d.getDate() + days);
-	return d.getTime();
+	return d;
 }
 
-export function review(card: SrsState, rating: Rating, now = Date.now()): SrsState {
+export function newSrs(now: Date | number = new Date()): SrsState {
+	return { easeFactor: 2.5, interval: 0, repetition: 0, nextReview: localDate(now) };
+}
+
+export function intervals({ repetition, interval, easeFactor }: SrsState): Record<Rating, number> {
+	if (repetition === 0) return { again: 0, hard: 1, good: 2, easy: 4 };
+	if (repetition === 1) return { again: 0, hard: 3, good: 6, easy: 8 };
+	const hard = Math.max(Math.round(interval * 1.2), interval + 1);
+	const good = Math.max(Math.round(interval * easeFactor), hard + 1);
+	const easy = Math.max(Math.round(interval * easeFactor * 1.3), good + 1);
+	return { again: 0, hard, good, easy };
+}
+
+export function review(card: SrsState, rating: Rating, now: Date | number = new Date()): SrsState {
 	const q = QUALITY[rating];
-	const ease = Math.max(MIN_EASE, card.ease + 0.1 - (5 - q) * (0.08 + (5 - q) * 0.02));
+	const easeFactor = Math.max(MIN_EASE, card.easeFactor + 0.1 - (5 - q) * (0.08 + (5 - q) * 0.02));
 	const interval = Math.min(MAX_INTERVAL, intervals(card)[rating]);
-	const failed = rating === 'again';
 	return {
-		ease,
+		easeFactor,
 		interval,
-		reps: failed ? 0 : card.reps + 1,
-		lapses: card.lapses + (failed ? 1 : 0),
-		due: dueAt(now, interval)
+		repetition: rating === 'again' ? 0 : card.repetition + 1,
+		nextReview: localDate(addDays(now, interval))
 	};
 }
 
 export function formatInterval(days: number): string {
-	if (days < 1 / 24) return `${Math.round(days * 1440)}m`;
-	if (days < 1) return `${Math.round(days * 24)}h`;
-	if (days < 30) return `${Math.round(days)}d`;
+	if (days === 0) return 'today';
+	if (days < 30) return `${days}d`;
 	if (days < 365) return `${+(days / 30).toFixed(1)}mo`;
 	return `${+(days / 365).toFixed(1)}y`;
 }
