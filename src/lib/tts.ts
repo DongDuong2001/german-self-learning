@@ -5,6 +5,8 @@ export const canSpeak = () => !!synth() && typeof SpeechSynthesisUtterance !== '
 // Chrome fills the voice list asynchronously; asking early makes it ready by the first click.
 synth()?.getVoices();
 
+export const stopSpeaking = () => synth()?.cancel();
+
 /** Speaks German. Returns false when the browser has no speech synthesis. */
 export function speak(text: string): boolean {
 	const s = synth();
