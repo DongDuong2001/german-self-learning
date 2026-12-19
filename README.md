@@ -12,3 +12,5 @@ npm run preview   # the service worker (offline) only runs on a production build
 ```
 
 Keys: `R` review, `V` vocab, `G` grammar, `T` mock tests, `N` new card; in review `Space` flip, `1`–`4` rate, `A` audio.
+
+Review mixes five exercises once a word has been seen: flashcard, der/die/das, listening, sentence building and gap fill. Import accepts a backup file or a pasted JSON list of words.
