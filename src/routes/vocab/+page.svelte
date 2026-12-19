@@ -1,24 +1,23 @@
 <script lang="ts">
 	import { liveQuery } from 'dexie';
 	import WordDrawer from '#lib/components/WordDrawer.svelte';
-	import { db, GENERA, LEVELS, type Genus, type Level, type Vocab } from '#lib/db.ts';
+	import { ARTICLES, db, LEVELS, type Article, type Level, type Vocab } from '#lib/db.ts';
 	import { fold } from '#lib/fold.ts';
 	import { ui } from '#lib/ui.svelte.ts';
 
-	const TEXT = { der: 'genus-der', die: 'genus-die', das: 'genus-das' };
 	const words = liveQuery(() => db.vocab.toArray());
 
 	let level = $state<Level | ''>('');
-	let genus = $state<Genus | ''>('');
+	let article = $state<Article>('');
 	let search = $state('');
 	let editing = $state<Vocab | null>(null);
 
 	const shown = $derived.by(() => {
 		const q = fold(search);
 		return ($words ?? [])
-			.filter((w) => (!level || w.level === level) && (!genus || w.genus === genus))
-			.filter((w) => !q || fold(`${w.genus ?? ''} ${w.de} ${w.vi}`).includes(q))
-			.sort((a, b) => a.de.localeCompare(b.de, 'de'));
+			.filter((w) => (!level || w.level === level) && (!article || w.article === article))
+			.filter((w) => !q || fold(`${w.article} ${w.word} ${w.meaning} ${w.category}`).includes(q))
+			.sort((a, b) => a.word.localeCompare(b.word, 'de'));
 	});
 
 	function close() {
@@ -43,9 +42,9 @@
 		</select>
 	</label>
 	<label class="label">Genus
-		<select class="field text-base text-ink" bind:value={genus}>
+		<select class="field text-base text-ink" bind:value={article}>
 			<option class="bg-paper" value="">All</option>
-			{#each GENERA as g (g)}<option class="bg-paper">{g}</option>{/each}
+			{#each ARTICLES as g (g)}<option class="bg-paper">{g}</option>{/each}
 		</select>
 	</label>
 </div>
@@ -56,11 +55,11 @@
 	{#each shown as w (w.id)}
 		<li class="border-b border-hairline">
 			<button type="button" class="grid w-full grid-cols-[1fr_auto] items-baseline gap-x-4 py-3 text-left hover:bg-elevated sm:grid-cols-[1fr_1fr_auto]" onclick={() => (editing = w)}>
-				<span class="font-serif text-2xl {w.genus ? TEXT[w.genus] : ''}" lang="de">
-					{#if w.genus}<span class="text-base italic">{w.genus}</span>{/if}
-					{w.de}
+				<span class="font-serif text-2xl {w.article ? `genus-${w.article}` : ''}" lang="de">
+					{#if w.article}<span class="text-base italic">{w.article}</span>{/if}
+					{w.word}
 				</span>
-				<span class="order-3 col-span-2 text-sm text-muted sm:order-none sm:col-span-1" lang="vi">{w.vi}</span>
+				<span class="order-3 col-span-2 text-sm text-muted sm:order-none sm:col-span-1" lang="vi">{w.meaning}</span>
 				<span class="label">{w.level}</span>
 			</button>
 		</li>
