@@ -1,11 +1,13 @@
 <script lang="ts">
 	import { liveQuery } from 'dexie';
 	import { db } from '#lib/db.ts';
-	import { exportBackup, parseBackup, restoreBackup } from '#lib/backup.ts';
+	import { exportBackup, parseImport } from '#lib/backup.ts';
+	import { addWords, replaceAll } from '#lib/db.ts';
+	import { localDate } from '#lib/srs.ts';
 	import { streak } from '#lib/streak.ts';
 
 	let now = $state(Date.now());
-	// cards on a 10-minute step become due while the page is open
+	// the date rolls over while the page stays open
 	$effect(() => {
 		const t = setInterval(() => (now = Date.now()), 30_000);
 		return () => clearInterval(t);
@@ -14,13 +16,13 @@
 	const desk = $derived.by(() => {
 		const at = now;
 		return liveQuery(async () => ({
-			due: await db.vocab.where('due').belowOrEqual(at).count(),
+			due: await db.vocab.where('nextReview').belowOrEqual(localDate(at)).count(),
 			total: await db.vocab.count(),
-			times: (await db.logs.orderBy('at').keys()) as number[]
+			dates: (await db.logs.orderBy('date').keys()) as string[]
 		}));
 	});
 
-	const week = $derived(streak($desk?.times ?? [], now));
+	const week = $derived(streak($desk?.dates ?? [], now));
 	const today = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
 
 	let message = $state('');
@@ -30,25 +32,37 @@
 		const blob = new Blob([JSON.stringify(await exportBackup())], { type: 'application/json' });
 		const a = document.createElement('a');
 		a.href = URL.createObjectURL(blob);
-		a.download = `werkbuch-${new Date().toLocaleDateString('sv')}.json`;
+		a.download = `werkbuch-${localDate()}.json`;
 		a.click();
 		setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 		message = 'Backup downloaded.';
 	}
 
-	async function upload() {
-		const file = picker.files?.[0];
-		picker.value = '';
-		if (!file) return;
+	let pasted = $state('');
+
+	async function load(json: string) {
 		try {
-			const backup = parseBackup(await file.text());
-			if (!confirm(`Replace everything with this backup (${backup.vocab.length} words)? Your current words and progress will be deleted.`))
-				return;
-			await restoreBackup(backup);
-			message = `Restored ${backup.vocab.length} words.`;
+			const imported = parseImport(json);
+			if (imported.kind === 'words') {
+				const added = await addWords(imported.words);
+				message = `Added ${added} new words; ${imported.words.length - added} were already there.`;
+			} else {
+				const count = imported.data.vocab.length;
+				if (!confirm(`Replace everything with this backup (${count} words)? Your current words and progress will be deleted.`))
+					return;
+				await replaceAll(imported.data);
+				message = `Restored ${count} words.`;
+			}
+			pasted = '';
 		} catch (e) {
 			message = `Import failed, nothing changed. ${e instanceof Error ? e.message : e}`;
 		}
+	}
+
+	async function upload() {
+		const file = picker.files?.[0];
+		picker.value = '';
+		if (file) await load(await file.text());
 	}
 </script>
 
@@ -93,7 +107,12 @@
 <section class="mt-16 flex flex-wrap items-center gap-3 border-t border-hairline pt-5">
 	<h2 class="label mr-auto">Backup</h2>
 	<button type="button" class="btn" onclick={download}>Export JSON</button>
-	<button type="button" class="btn" onclick={() => picker.click()}>Import JSON</button>
+	<button type="button" class="btn" onclick={() => picker.click()}>Upload JSON</button>
 	<input bind:this={picker} type="file" accept="application/json,.json" class="hidden" onchange={upload} />
+	<details class="w-full">
+		<summary class="label cursor-pointer">Paste JSON</summary>
+		<textarea class="mt-3 w-full rounded-md border border-hairline bg-card p-3 font-mono text-xs" rows="6" aria-label="JSON to import" placeholder={'[{ "word": "Tisch", "article": "der", "meaning": "cái bàn" }]'} bind:value={pasted}></textarea>
+		<button type="button" class="btn mt-2" disabled={!pasted.trim()} onclick={() => load(pasted)}>Import pasted</button>
+	</details>
 	<p role="status" class="w-full text-sm text-muted">{message}</p>
 </section>
