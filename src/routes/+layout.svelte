@@ -15,7 +15,8 @@
 	const NAV = [
 		{ href: '/review', label: 'Review', key: 'r' },
 		{ href: '/vocab', label: 'Vocab', key: 'v' },
-		{ href: '/grammar', label: 'Grammar', key: 'g' }
+		{ href: '/grammar', label: 'Grammar', key: 'g' },
+		{ href: '/tests', label: 'Tests', key: 't' }
 	] as const;
 
 	let ready = $state(false);
@@ -65,7 +66,7 @@
 		<a href="/" class="mr-auto font-serif text-xl" aria-current={page.url.pathname === '/' ? 'page' : undefined}>
 			Werkbuch
 		</a>
-		<nav aria-label="Main" class="flex items-baseline gap-5 text-sm">
+		<nav aria-label="Main" class="flex flex-wrap items-baseline gap-x-5 gap-y-2 text-sm">
 			{#each NAV as item (item.href)}
 				<a
 					href={item.href}
