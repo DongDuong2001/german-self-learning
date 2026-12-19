@@ -1,6 +1,5 @@
 <script lang="ts">
-	import { onDestroy } from 'svelte';
-	import { afterNavigate } from '$app/navigation';
+	import { onDestroy, untrack } from 'svelte';
 	import { page } from '$app/state';
 	import { loadGoal } from '#lib/goal.ts';
 	import { db, rateCard, type Vocab } from '#lib/db.ts';
@@ -65,9 +64,8 @@
 		if (exercise.mode === 'audio-mcq') speak(spoken);
 	}
 
-	// also runs when moving between the daily session and an extra drill
-	afterNavigate(async () => {
-		extra = page.url.searchParams.has('extra');
+	async function load(isExtra: boolean) {
+		extra = isExtra;
 		loaded = false;
 		const today = localDate();
 		const log = await db.logs.get({ date: today });
@@ -79,6 +77,13 @@
 		done = cleared = 0;
 		loaded = true;
 		show();
+	}
+
+	// an effect, not afterNavigate: the page mounts after the first navigation has already finished
+	const wantsExtra = $derived(page.url.searchParams.has('extra'));
+	$effect(() => {
+		const isExtra = wantsExtra;
+		untrack(() => load(isExtra));
 	});
 	onDestroy(stopSpeaking);
 
@@ -281,7 +286,7 @@
 			{/if}
 		{/key}
 
-		<div class="sticky bottom-0 -mx-5 mt-6 border-t border-hairline bg-paper px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:mx-0 sm:px-0">
+		<div class="sticky bottom-0 max-sm:bottom-(--tabbar) -mx-5 mt-6 border-t border-hairline bg-paper px-5 py-3 sm:pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:mx-0 sm:px-0">
 			{#if exercise.mode === 'classic'}
 				<div class="grid grid-cols-4 gap-px overflow-hidden rounded-md border border-hairline bg-hairline" role="group" aria-label="Rate your recall">
 					{#each RATINGS as rating, i (rating)}
