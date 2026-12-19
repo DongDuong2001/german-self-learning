@@ -2,9 +2,11 @@
 	import { liveQuery } from 'dexie';
 	import { db } from '#lib/db.ts';
 	import { TOPICS } from '#lib/data/grammar.ts';
+	import { renderMarkdown } from '#lib/markdown.ts';
 
 	const progress = liveQuery(() => db.grammar.toArray());
-	const completed = $derived(new Set(($progress ?? []).map((p) => p.id)));
+	const completed = $derived(new Set(($progress ?? []).filter((g) => g.completed).map((g) => g.slug)));
+	const note = $derived(($progress ?? []).find((g) => g.slug === current));
 
 	let current = $state(TOPICS[0].id);
 	const topic = $derived(TOPICS.find((t) => t.id === current) ?? TOPICS[0]);
@@ -12,7 +14,7 @@
 	let picked = $state<Record<string, number>>({});
 
 	const toggle = (done: boolean) =>
-		done ? db.grammar.put({ id: topic.id, completedAt: Date.now() }) : db.grammar.delete(topic.id);
+		note && db.grammar.update(note.id, { completed: done ? 1 : 0 });
 </script>
 
 <h1 class="text-4xl">Grammar</h1>
@@ -37,20 +39,8 @@
 		<h2 class="text-3xl" lang="de">{topic.title}</h2>
 		<p class="mt-2 text-lg" lang="vi">{topic.summary}</p>
 
-		{#each topic.sections as s (s.heading)}
-			<section class="mt-8 border-t border-hairline pt-5">
-				<h3 class="text-xl">{s.heading}</h3>
-				<p class="mt-2 leading-relaxed" lang="vi">{s.text}</p>
-				<dl class="mt-4 space-y-2 border-l-2 border-hairline pl-4">
-					{#each s.examples as [de, vi] (de)}
-						<div>
-							<dt class="font-serif text-lg" lang="de">{de}</dt>
-							<dd class="text-sm text-muted" lang="vi">{vi}</dd>
-						</div>
-					{/each}
-				</dl>
-			</section>
-		{/each}
+		<!-- renderMarkdown escapes all HTML -->
+		<div class="notes" lang="vi">{@html renderMarkdown(note?.content ?? '')}</div>
 
 		<section class="mt-10 border-t border-ink pt-5">
 			<h3 class="text-xl">Mini-drill</h3>
@@ -78,3 +68,29 @@
 		</label>
 	</article>
 </div>
+
+<style>
+	.notes :global(h3) {
+		margin-top: 2rem;
+		border-top: 1px solid var(--border-hairline);
+		padding-top: 1.25rem;
+		font-size: 1.25rem;
+	}
+	.notes :global(p) {
+		margin-top: 0.5rem;
+		line-height: 1.625;
+	}
+	.notes :global(ul) {
+		margin-top: 1rem;
+		border-left: 2px solid var(--border-hairline);
+		padding-left: 1rem;
+	}
+	.notes :global(li) {
+		margin-top: 0.5rem;
+	}
+	.notes :global(strong) {
+		font-family: var(--font-serif);
+		font-size: 1.2rem;
+		font-weight: 400;
+	}
+</style>
