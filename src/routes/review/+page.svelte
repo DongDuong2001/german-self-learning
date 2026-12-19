@@ -1,22 +1,31 @@
 <script lang="ts">
-	import { onDestroy, onMount } from 'svelte';
-	import { db, dueCards, rateCard, type Vocab } from '#lib/db.ts';
-	import { buildExercise, sameText, type Exercise } from '#lib/quiz-engine.ts';
-	import { formatInterval, intervals, RATINGS, type Rating } from '#lib/srs.ts';
+	import { onDestroy } from 'svelte';
+	import { afterNavigate } from '$app/navigation';
+	import { page } from '$app/state';
+	import { loadGoal } from '#lib/goal.ts';
+	import { db, rateCard, type Vocab } from '#lib/db.ts';
+	import {
+		buildExercise,
+		dailyExercise,
+		dailyQueue,
+		extraRound,
+		MODE_TITLE,
+		sameText,
+		type Exercise,
+		type Mode
+	} from '#lib/quiz-engine.ts';
+	import { formatInterval, intervals, localDate, RATINGS, type Rating } from '#lib/srs.ts';
 	import { canSpeak, speak, stopSpeaking } from '#lib/tts.ts';
 
 	const LABEL: Record<Rating, string> = { again: 'Again', hard: 'Hard', good: 'Good', easy: 'Easy' };
-	const TITLE = {
-		classic: 'Flashcard',
-		genus: 'Der, die or das?',
-		'audio-mcq': 'Listen and choose',
-		scramble: 'Build the sentence',
-		cloze: 'Fill the gap'
-	};
 	const GENUS_BG = { der: 'bg-(--genus-der)', die: 'bg-(--genus-die)', das: 'bg-(--genus-das)' };
 
 	let queue: Vocab[] = [];
 	let pool: Vocab[] = [];
+	let history: Mode[] = [];
+	let extra = $state(false);
+	/** cards finished for good this session */
+	let cleared = $state(0);
 	let card = $state.raw<Vocab>();
 	let exercise = $state.raw<Exercise>({ mode: 'classic' });
 	let left = $state(0);
@@ -48,12 +57,26 @@
 		built = [];
 		requeue = undefined;
 		if (!card) return;
-		exercise = buildExercise(card, pool, { canSpeak: canSpeak() });
+		const options = { canSpeak: canSpeak() };
+		exercise = extra
+			? buildExercise(card, pool, { ...options, history })
+			: dailyExercise(card, pool, history, options);
+		history.push(exercise.mode);
 		if (exercise.mode === 'audio-mcq') speak(spoken);
 	}
 
-	onMount(async () => {
-		[queue, pool] = await Promise.all([dueCards(), db.vocab.toArray()]);
+	// also runs when moving between the daily session and an extra drill
+	afterNavigate(async () => {
+		extra = page.url.searchParams.has('extra');
+		loaded = false;
+		const today = localDate();
+		const log = await db.logs.get({ date: today });
+		pool = await db.vocab.toArray();
+		queue = extra
+			? extraRound(pool, loadGoal())
+			: dailyQueue(pool, { today, goal: loadGoal(), reviewed: log?.reviewedCount ?? 0 });
+		history = [];
+		done = cleared = 0;
 		loaded = true;
 		show();
 	});
@@ -79,6 +102,7 @@
 
 	function advance() {
 		stopSpeaking();
+		if (!requeue) cleared++;
 		queue = [...queue.slice(1), ...(requeue ? [requeue] : [])];
 		show();
 	}
@@ -177,7 +201,8 @@
 	</section>
 {:else}
 	<div class="mx-auto max-w-2xl">
-		<p class="label" role="status">{left} left · {card.level} · {TITLE[exercise.mode]}</p>
+		<progress class="progress" max={cleared + left} value={cleared} aria-label="Session progress"></progress>
+		<p class="label mt-2" role="status">{left} left · {extra ? 'Extra drill' : card.level} · {MODE_TITLE[exercise.mode]}</p>
 
 		{#key turn}
 			{#if exercise.mode === 'classic'}
@@ -281,6 +306,23 @@
 {/if}
 
 <style>
+	.progress {
+		display: block;
+		width: 100%;
+		height: 2px;
+		appearance: none;
+		border: 0;
+		background: var(--border-hairline);
+	}
+	.progress::-webkit-progress-bar {
+		background: var(--border-hairline);
+	}
+	.progress::-webkit-progress-value {
+		background: var(--ink-primary);
+	}
+	.progress::-moz-progress-bar {
+		background: var(--ink-primary);
+	}
 	.stage {
 		perspective: 1400px;
 	}
