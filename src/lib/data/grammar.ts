@@ -14,6 +14,11 @@ export interface Topic {
 	drills: Drill[];
 }
 
+export const toMarkdown = (topic: Topic) =>
+	topic.sections
+		.map((s) => `## ${s.heading}\n\n${s.text}\n\n${s.examples.map(([de, vi]) => `- **${de}** — ${vi}`).join('\n')}`)
+		.join('\n\n');
+
 export const TOPICS: Topic[] = [
 	{
 		id: 'alphabet',
