@@ -1,7 +1,8 @@
 import { Dexie, type EntityTable } from 'dexie';
 import { localDate, newSrs, review, type Rating, type SrsState } from './srs.ts';
-import { TOPICS, toMarkdown } from './data/grammar.ts';
-import seed from './data/seed-a1.json';
+import { isNew } from './quiz-engine.ts';
+import notes from './data/seed-a1-grammar.json';
+import seed from './data/seed-a1-vocab.json';
 
 export const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1'] as const;
 export type Level = (typeof LEVELS)[number];
@@ -24,13 +25,23 @@ export interface Vocab extends WordInput, SrsState {
 	id: number;
 }
 
+export interface Drill {
+	prompt: string;
+	options: string[];
+	answer: string;
+	explanation: string;
+}
+
 export interface Grammar {
 	id: number;
 	slug: string;
 	title: string;
 	level: Level;
+	summary: string;
 	/** Markdown */
 	content: string;
+	examples: { de: string; vi: string; note: string }[];
+	drills: Drill[];
 	completed: 0 | 1;
 }
 
@@ -38,6 +49,8 @@ export interface ReviewLog {
 	id: number;
 	date: string;
 	reviewedCount: number;
+	/** seed of that day's random deck */
+	dailySeed?: string;
 }
 
 export interface UserData {
@@ -124,6 +137,15 @@ export async function migrateLegacy(): Promise<void> {
 	});
 }
 
+/** Topic names used before the eight-module notes. */
+const OLD_SLUGS: Record<string, string> = {
+	alphabet: 'alphabet-umlaut',
+	genus: 'genus-nomen',
+	trennbar: 'trennbare-verben',
+	kasus: 'kasus-nom-akk',
+	satzbau: 'satzbau-fragen'
+};
+
 /** Replaces words, review log and grammar ticks in one transaction. */
 export function replaceAll(data: UserData): Promise<void> {
 	return db.transaction('rw', db.vocab, db.grammar, db.logs, async () => {
@@ -131,7 +153,7 @@ export function replaceAll(data: UserData): Promise<void> {
 		await db.logs.clear();
 		await db.vocab.bulkAdd(data.vocab);
 		await db.logs.bulkAdd(data.logs as ReviewLog[]);
-		const done = new Set(data.completed);
+		const done = new Set(data.completed.map((slug) => OLD_SLUGS[slug] ?? slug));
 		await db.grammar.toCollection().modify((g) => {
 			g.completed = done.has(g.slug) ? 1 : 0;
 		});
@@ -141,43 +163,55 @@ export function replaceAll(data: UserData): Promise<void> {
 /** Refreshes the built-in notes, keeping each topic's completed flag. */
 export function syncGrammar(): Promise<void> {
 	return db.transaction('rw', db.grammar, async () => {
-		for (const topic of TOPICS) {
-			const fresh = { slug: topic.id, title: topic.title, level: 'A1' as Level, content: toMarkdown(topic) };
-			const existing = await db.grammar.get({ slug: topic.id });
-			if (existing) await db.grammar.update(existing.id, fresh);
-			else await db.grammar.add({ ...fresh, completed: 0 } as Grammar);
-		}
+		const old = await db.grammar.toArray();
+		const done = new Set(old.filter((g) => g.completed).map((g) => OLD_SLUGS[g.slug] ?? g.slug));
+		await db.grammar.clear();
+		await db.grammar.bulkAdd(
+			notes.map((n) => ({ ...n, level: n.level as Level, completed: done.has(n.slug) ? 1 : 0 }) as Grammar)
+		);
 	});
 }
 
-export function seedIfEmpty(): Promise<void> {
-	// count and insert share one transaction, so two tabs cannot seed twice
-	return db.transaction('rw', db.vocab, async () => {
-		if ((await db.vocab.count()) > 0) return;
-		await db.vocab.bulkAdd((seed as WordInput[]).map((w) => ({ ...w, ...newSrs() }) as Vocab));
+const seedRows = () => (seed as WordInput[]).map((w) => ({ ...w, ...newSrs() }) as Vocab);
+const wordKey = (w: WordInput) => `${w.article} ${w.word}`.toLowerCase();
+
+/**
+ * Seeds an empty notebook. A notebook from before the large word list gets the missing
+ * words once; its own words keep their schedule and only gain a missing category.
+ */
+export function seedContent(): Promise<void> {
+	// check and insert share one transaction, so two tabs cannot seed twice
+	return db.transaction('rw', db.vocab, db.meta, async () => {
+		const have = await db.vocab.toArray();
+		if (have.length && (await db.meta.get('words-140'))) return;
+		const rows = seedRows();
+		const categories = new Map(rows.map((w) => [wordKey(w), w.category]));
+		const known = new Set(have.map(wordKey));
+		for (const w of have) {
+			const category = categories.get(wordKey(w));
+			if (!w.category && category) await db.vocab.update(w.id, { category });
+		}
+		await db.vocab.bulkAdd(rows.filter((w) => !known.has(wordKey(w))));
+		await db.meta.put({ key: 'words-140' });
 	});
 }
 
 export async function initDb(): Promise<void> {
 	await syncGrammar(); // first, so migrated ticks have rows to land on
 	await migrateLegacy();
-	await seedIfEmpty();
+	await seedContent();
 }
-
-export const dueCards = (today = localDate()) =>
-	db.vocab.where('nextReview').belowOrEqual(today).sortBy('nextReview');
 
 export const addWord = (word: WordInput) => db.vocab.add({ ...word, ...newSrs() } as Vocab);
 
 /** Adds words that are not in the notebook yet; returns how many were new. */
 export function addWords(words: WordInput[]): Promise<number> {
 	return db.transaction('rw', db.vocab, async () => {
-		const key = (w: WordInput) => `${w.article} ${w.word}`;
-		const have = new Set((await db.vocab.toArray()).map(key));
+		const have = new Set((await db.vocab.toArray()).map(wordKey));
 		let added = 0;
 		for (const w of words) {
-			if (have.has(key(w))) continue;
-			have.add(key(w));
+			if (have.has(wordKey(w))) continue;
+			have.add(wordKey(w));
 			await addWord(w);
 			added++;
 		}
@@ -190,12 +224,14 @@ export function rateCard(id: number, rating: Rating): Promise<Vocab | undefined>
 	return db.transaction('rw', db.vocab, db.logs, async () => {
 		const card = await db.vocab.get(id);
 		if (!card) return undefined;
-		const next = { ...card, ...review(card, rating) };
-		await db.vocab.put(next);
 		const date = localDate();
+		// a right answer on a card that is not due yet (extra drill) must not push it further out
+		const early = !isNew(card) && card.nextReview > date && rating !== 'again';
+		const next = early ? card : { ...card, ...review(card, rating) };
+		await db.vocab.put(next);
 		const log = await db.logs.get({ date });
 		if (log) await db.logs.update(log.id, { reviewedCount: log.reviewedCount + 1 });
-		else await db.logs.add({ date, reviewedCount: 1 } as ReviewLog);
+		else await db.logs.add({ date, reviewedCount: 1, dailySeed: date } as ReviewLog);
 		return next;
 	});
 }
