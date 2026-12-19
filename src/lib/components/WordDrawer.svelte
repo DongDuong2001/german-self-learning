@@ -1,18 +1,19 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { addWord, db, GENERA, LEVELS, type Vocab, type WordInput } from '#lib/db.ts';
+	import { addWord, db, ARTICLES, LEVELS, type Vocab, type WordInput } from '#lib/db.ts';
 
 	let { word, onclose }: { word: Vocab | null; onclose: () => void } = $props();
 
-	const blank: WordInput = { de: '', vi: '', level: 'A1', genus: null, plural: '', exampleDe: '', exampleVi: '' };
+	const blank: WordInput = { word: '', meaning: '', level: 'A1', article: '', plural: '', exampleDe: '', exampleVi: '', category: '' };
 	// the parent re-keys this component per word, so reading the prop once is enough
 	// svelte-ignore state_referenced_locally
 	const source = word ?? blank;
 	let form = $state<WordInput>({
-		de: source.de,
-		vi: source.vi,
+		word: source.word,
+		meaning: source.meaning,
 		level: source.level,
-		genus: source.genus,
+		article: source.article,
+		category: source.category,
 		plural: source.plural,
 		exampleDe: source.exampleDe,
 		exampleVi: source.exampleVi
@@ -25,8 +26,8 @@
 	async function save(e: SubmitEvent) {
 		e.preventDefault();
 		const data = $state.snapshot(form);
-		for (const k of ['de', 'vi', 'plural', 'exampleDe', 'exampleVi'] as const) data[k] = data[k].trim();
-		if (!data.de || !data.vi) {
+		for (const k of ['word', 'meaning', 'plural', 'exampleDe', 'exampleVi', 'category'] as const) data[k] = data[k].trim();
+		if (!data.word || !data.meaning) {
 			error = 'German and Vietnamese are both required.';
 			return;
 		}
@@ -41,7 +42,7 @@
 	}
 
 	async function remove() {
-		if (!word || !confirm(`Delete "${word.de}" and its review schedule? This cannot be undone.`)) return;
+		if (!word || !confirm(`Delete "${word.word}" and its review schedule? This cannot be undone.`)) return;
 		await db.vocab.delete(word.id);
 		dialog.close();
 	}
@@ -55,22 +56,25 @@
 		</div>
 		<label class="label">German (without article)
 			<!-- svelte-ignore a11y_autofocus -->
-			<input class="field font-serif text-2xl normal-case text-ink" lang="de" bind:value={form.de} required autofocus />
+			<input class="field font-serif text-2xl normal-case text-ink" lang="de" bind:value={form.word} required autofocus />
 		</label>
 		<fieldset>
-			<legend class="label">Genus</legend>
+			<legend class="label">Article</legend>
 			<div class="mt-2 flex gap-4 text-sm">
-				{#each GENERA as g (g)}
-					<label class="flex items-center gap-1.5"><input type="radio" bind:group={form.genus} value={g} />{g}</label>
+				{#each ARTICLES as g (g)}
+					<label class="flex items-center gap-1.5"><input type="radio" bind:group={form.article} value={g} />{g}</label>
 				{/each}
-				<label class="flex items-center gap-1.5"><input type="radio" bind:group={form.genus} value={null} />none</label>
+				<label class="flex items-center gap-1.5"><input type="radio" bind:group={form.article} value="" />none</label>
 			</div>
 		</fieldset>
 		<label class="label">Plural
 			<input class="field text-base normal-case tracking-normal text-ink" lang="de" bind:value={form.plural} />
 		</label>
 		<label class="label">Vietnamese
-			<input class="field text-base normal-case tracking-normal text-ink" lang="vi" bind:value={form.vi} required />
+			<input class="field text-base normal-case tracking-normal text-ink" lang="vi" bind:value={form.meaning} required />
+		</label>
+		<label class="label">Category
+			<input class="field text-base normal-case tracking-normal text-ink" bind:value={form.category} placeholder="do-an, gia-dinh…" />
 		</label>
 		<label class="label">Level
 			<select class="field text-base text-ink" bind:value={form.level}>
