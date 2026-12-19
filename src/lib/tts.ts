@@ -16,7 +16,7 @@ export function speak(text: string): boolean {
 	// without a German voice the browser still tries with `lang` alone
 	const voices = s.getVoices();
 	u.voice = voices.find((v) => v.lang === 'de-DE') ?? voices.find((v) => v.lang.startsWith('de')) ?? null;
-	u.rate = 0.9;
+	u.rate = 0.92;
 	s.cancel();
 	s.speak(u);
 	return true;
