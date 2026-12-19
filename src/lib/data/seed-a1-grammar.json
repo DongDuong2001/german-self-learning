@@ -1,0 +1,482 @@
+[
+	{
+		"slug": "alphabet-umlaut",
+		"title": "Bảng chữ cái, Umlaut & Tổ hợp âm",
+		"level": "A1",
+		"summary": "Nắm vững cách đọc 3 nguyên âm biến âm (ä, ö, ü), chữ ß và các tổ hợp phụ âm/nguyên âm đặc trưng trong tiếng Đức.",
+		"content": "Tiếng Đức có 26 chữ cái cơ bản cộng thêm **3 Umlaut** (`ä, ö, ü`) và **1 Eszett** (`ß` = `ss`). Phát âm tiếng Đức rất quy tắc: nhìn sao đọc vậy khi đã thuộc các tổ hợp âm.\n\n### Tổ hợp nguyên âm cần nhớ\n- **`ei` / `ai`** đọc là */ai/* (vd: *mein*, *Zeit*)\n- **`ie`** đọc là */i:/* kéo dài (vd: *sie*, *Bier*)\n- **`eu` / `äu`** đọc là */oi/* (vd: *neu*, *Häuser*)\n\n### Tổ hợp phụ âm cần nhớ\n- **`sch`** đọc là */sh/* cong môi (vd: *Schule*, *Tisch*)\n- **`st` / `sp` đầu từ** đọc là */sht/*, */shp/* (vd: *Straße*, *Sport*)\n- **`ch` sau `a, o, u`** đọc khàn ở cuống họng (vd: *Buch*, *machen*); **sau `e, i, ä, ö, ü`** đọc nhẹ (vd: *ich*, *Milch*)\n- **`z`** đọc là */ts/* (vd: *Zeit*), **`v`** thường đọc là */f/* (vd: *Vater*)",
+		"examples": [
+			{
+				"de": "Ich heiße Anna.",
+				"vi": "Tôi tên là Anna.",
+				"note": "ei = /ai/, ß = /s/"
+			},
+			{
+				"de": "Die Schule ist neu.",
+				"vi": "Ngôi trường mới.",
+				"note": "sch = /sh/, eu = /oi/"
+			},
+			{
+				"de": "Er spielt Sport auf der Straße.",
+				"vi": "Anh ấy chơi thể thao trên đường.",
+				"note": "sp/st đầu từ = /shp/, /sht/"
+			}
+		],
+		"drills": [
+			{
+				"prompt": "Tổ hợp âm 'ei' trong từ 'mein' được phát âm giống âm nào?",
+				"options": [
+					"/ai/",
+					"/i:/",
+					"/oi/",
+					"/e:/"
+				],
+				"answer": "/ai/",
+				"explanation": "'ei' luôn đọc là /ai/ (như 'mai' trong tiếng Việt), còn 'ie' mới đọc là /i:/."
+			},
+			{
+				"prompt": "Trong tiếng Đức, chữ 'ß' (Eszett) tương đương với tổ hợp chữ nào?",
+				"options": [
+					"ss",
+					"sh",
+					"ts",
+					"ch"
+				],
+				"answer": "ss",
+				"explanation": "ß là chữ Eszett (sắc), đọc như âm 's' kéo dài và tương đương 'ss'."
+			},
+			{
+				"prompt": "Từ nào có tổ hợp 'eu' đọc là /oi/?",
+				"options": [
+					"neu",
+					"wie",
+					"mein",
+					"Tag"
+				],
+				"answer": "neu",
+				"explanation": "'eu' và 'äu' đều đọc là /oi/ (vd: neu = /noi/)."
+			}
+		],
+		"completed": false
+	},
+	{
+		"slug": "genus-nomen",
+		"title": "Mạo từ & Giống danh từ (der / die / das)",
+		"level": "A1",
+		"summary": "Mọi danh từ tiếng Đức đều viết hoa và mang 1 trong 3 giống: đực (der), cái (die), trung (das). Ở số nhiều luôn dùng 'die'.",
+		"content": "Trong tiếng Đức, **tất cả danh từ luôn viết hoa chữ cái đầu** (vd: *der Tisch*, *das Buch*). Bạn nên học thuộc từ mới kèm luôn mạo từ `der / die / das`.\n\n### Mẹo nhận diện nhanh (tương đối)\n- **`der` (Maskulin):** người/nghề nam, ngày/tháng/mùa, đuôi `-er, -ig, -ling, -or`\n- **`die` (Feminin):** người/nghề nữ, đa số danh từ kết thúc bằng `-e`, đuôi `-ung, -heit, -keit, -tion, -ik`\n- **`das` (Neutrum):** đuôi `-chen, -lein` (dạng thu nhỏ), `-ment, -um`, danh từ gốc động từ (vd: *das Essen*)\n\n### Mạo từ không xác định (ein / eine)\n- `der` → **`ein`**\n- `die` → **`eine`**\n- `das` → **`ein`**\n- Số nhiều → luôn dùng **`die`** (xác định) hoặc bỏ trống (không xác định).",
+		"examples": [
+			{
+				"de": "Das ist ein Tisch.",
+				"vi": "Đây là một cái bàn.",
+				"note": "der Tisch → ein Tisch"
+			},
+			{
+				"de": "Die Wohnung ist groß.",
+				"vi": "Căn hộ rộng.",
+				"note": "Đuôi -ung luôn là die"
+			},
+			{
+				"de": "Das Mädchen liest ein Buch.",
+				"vi": "Cô bé đọc một quyển sách.",
+				"note": "Đuôi -chen luôn là das"
+			}
+		],
+		"drills": [
+			{
+				"prompt": "Danh từ kết thúc bằng đuôi '-ung' (vd: Wohnung, Zeitung) luôn có mạo từ gì?",
+				"options": [
+					"der",
+					"die",
+					"das",
+					"ein"
+				],
+				"answer": "die",
+				"explanation": "100% danh từ kết thúc bằng -ung, -heit, -keit, -tion đều là giống cái (die)."
+			},
+			{
+				"prompt": "Chọn mạo từ không xác định đúng cho 'die Lampe':",
+				"options": [
+					"ein Lampe",
+					"eine Lampe",
+					"einen Lampe",
+					"das Lampe"
+				],
+				"answer": "eine Lampe",
+				"explanation": "Với giống cái (die) ở Nominativ, mạo từ không xác định là 'eine'."
+			},
+			{
+				"prompt": "Ở dạng số nhiều (Plural), mạo từ xác định của mọi danh từ là gì?",
+				"options": [
+					"der",
+					"die",
+					"das",
+					"den"
+				],
+				"answer": "die",
+				"explanation": "Không phân biệt giống gốc, mọi danh từ số nhiều ở Nominativ đều dùng 'die'."
+			}
+		],
+		"completed": false
+	},
+	{
+		"slug": "praesens",
+		"title": "Chia động từ hiện tại (Präsens)",
+		"level": "A1",
+		"summary": "Quy tắc chia đuôi động từ theo chủ ngữ (-e, -st, -t, -en) và 3 động từ bất quy tắc quan trọng nhất: sein, haben, werden.",
+		"content": "Để chia động từ có quy tắc ở thì hiện tại, bạn bỏ đuôi **`-en`** (hoặc `-n`) để lấy gốc động từ rồi cộng đuôi tương ứng:\n\n| Chủ ngữ | Đuôi | machen (làm) |\n|---|---|---|\n| **ich** | `-e` | ich mach**e** |\n| **du** | `-st` | du mach**st** |\n| **er / sie / es** | `-t` | er mach**t** |\n| **wir** | `-en` | wir mach**en** |\n| **ihr** | `-t` | ihr mach**t** |\n| **sie / Sie** | `-en` | sie/Sie mach**en** |\n\n### 3 động từ bất quy tắc bắt buộc thuộc\n- **`sein` (là/thì/ở):** ich bin, du bist, er/sie/es ist, wir sind, ihr seid, sie/Sie sind\n- **`haben` (có):** ich habe, du hast, er/sie/es hat, wir haben, ihr habt, sie/Sie haben\n- **`werden` (trở thành):** ich werde, du wirst, er/sie/es wird, wir werden, ihr werdet, sie/Sie werden",
+		"examples": [
+			{
+				"de": "Ich wohne in Berlin.",
+				"vi": "Tôi sống ở Berlin.",
+				"note": "ich → +e"
+			},
+			{
+				"de": "Du hast heute Zeit.",
+				"vi": "Hôm nay bạn có thời gian.",
+				"note": "haben bất quy tắc ở du"
+			},
+			{
+				"de": "Wir sind Studenten.",
+				"vi": "Chúng tôi là sinh viên.",
+				"note": "wir → sind"
+			}
+		],
+		"drills": [
+			{
+				"prompt": "Chia động từ 'kommen' đúng với chủ ngữ 'du':",
+				"options": [
+					"komme",
+					"kommst",
+					"kommt",
+					"kommen"
+				],
+				"answer": "kommst",
+				"explanation": "Với 'du', gốc động từ cộng đuôi '-st' → du kommst."
+			},
+			{
+				"prompt": "Chọn dạng đúng của 'sein': Er ___ aus Vietnam.",
+				"options": [
+					"bin",
+					"bist",
+					"ist",
+					"sind"
+				],
+				"answer": "ist",
+				"explanation": "Với er/sie/es, động từ 'sein' chia là 'ist'."
+			},
+			{
+				"prompt": "Chọn dạng đúng của 'haben': Wir ___ ein Auto.",
+				"options": [
+					"habe",
+					"hast",
+					"hat",
+					"haben"
+				],
+				"answer": "haben",
+				"explanation": "Với wir, động từ luôn giữ dạng nguyên mẫu 'haben'."
+			}
+		],
+		"completed": false
+	},
+	{
+		"slug": "modalverben",
+		"title": "Động từ khuyết thiếu (Modalverben)",
+		"level": "A1",
+		"summary": "6 động từ khuyết thiếu phổ biến (können, müssen, wollen, dürfen, sollen, möchten) và quy tắc 'khung câu' đẩy động từ chính về cuối.",
+		"content": "Trong câu có động từ khuyết thiếu, **Modalverb được chia và đứng ở vị trí số 2**, còn **động từ chính giữ nguyên mẫu và đẩy xuống cuối câu**.\n\n### 6 Modalverben A1\n- **`können`** (có thể): *ich kann, du kannst, er kann*\n- **`müssen`** (phải): *ich muss, du musst, er muss*\n- **`wollen`** (muốn - quyết tâm): *ich will, du willst, er will*\n- **`dürfen`** (được phép): *ich darf, du darfst, er darf*\n- **`sollen`** (nên/được yêu cầu): *ich soll, du sollst, er soll*\n- **`möchten`** (muốn - lịch sự): *ich möchte, du möchtest, er möchte*\n\n*Lưu ý:* Ngôi `ich` và `er/sie/es` của Modalverben **luôn giống hệt nhau** và không có đuôi `-e / -t`.",
+		"examples": [
+			{
+				"de": "Ich kann Deutsch sprechen.",
+				"vi": "Tôi có thể nói tiếng Đức.",
+				"note": "kann ở vị trí 2, sprechen ở cuối"
+			},
+			{
+				"de": "Du musst heute arbeiten.",
+				"vi": "Hôm nay bạn phải làm việc.",
+				"note": "müssen → musst"
+			},
+			{
+				"de": "Wir möchten Kaffee trinken.",
+				"vi": "Chúng tôi muốn uống cà phê.",
+				"note": "möchten lịch sự khi gọi món"
+			}
+		],
+		"drills": [
+			{
+				"prompt": "Hoàn thành câu: Ich ___ heute lange arbeiten.",
+				"options": [
+					"muss",
+					"musst",
+					"müssen",
+					"müsse"
+				],
+				"answer": "muss",
+				"explanation": "Ngôi 'ich' với 'müssen' chia là 'muss' (giống hệt ngôi er/sie/es)."
+			},
+			{
+				"prompt": "Trong câu 'Er will nach Hause ___', động từ đi cuối câu ở dạng nào?",
+				"options": [
+					"geht",
+					"gehe",
+					"gehen",
+					"gehst"
+				],
+				"answer": "gehen",
+				"explanation": "Khi có Modalverb (will), động từ chính đứng cuối câu ở dạng nguyên mẫu (gehen)."
+			},
+			{
+				"prompt": "Modalverb nào dùng để gọi món lịch sự (tương đương 'would like')?",
+				"options": [
+					"müssen",
+					"möchten",
+					"dürfen",
+					"sollen"
+				],
+				"answer": "möchten",
+				"explanation": "'möchten' là dạng lịch sự nhất để bày tỏ mong muốn/gọi món."
+			}
+		],
+		"completed": false
+	},
+	{
+		"slug": "trennbare-verben",
+		"title": "Động từ tách (Trennbare Verben)",
+		"level": "A1",
+		"summary": "Cách tách tiền tố (auf-, ein-, an-, mit-, ab-) ra cuối câu trong thì hiện tại khi chia động từ.",
+		"content": "Nhiều động từ tiếng Đức ghép từ **tiền tố tách được** + **động từ gốc**. Khi chia ở thì hiện tại trong câu chính:\n- **Động từ gốc** đứng ở **vị trí số 2** và chia theo chủ ngữ.\n- **Tiền tố** bị tách ra và đẩy xuống **cuối câu**.\n\n### Tiền tố luôn tách\n`ab-`, `an-`, `auf-`, `aus-`, `ein-`, `mit-`, `vor-`, `zu-`, `zurück-`\n\n### Các từ A1 hay dùng nhất\n- **`aufstehen`** (thức dậy) → *Ich stehe um 7 Uhr auf.*\n- **`einkaufen`** (mua sắm) → *Wir kaufen im Supermarkt ein.*\n- **`anrufen`** (gọi điện) → *Er ruft seine Mutter an.*\n- **`mitkommen`** (đi cùng) → *Kommst du heute mit?*",
+		"examples": [
+			{
+				"de": "Ich stehe um sieben Uhr auf.",
+				"vi": "Tôi thức dậy lúc 7 giờ.",
+				"note": "aufstehen → stehe ... auf"
+			},
+			{
+				"de": "Sie kauft Brot ein.",
+				"vi": "Cô ấy mua bánh mì.",
+				"note": "einkaufen → kauft ... ein"
+			},
+			{
+				"de": "Der Zug kommt um neun Uhr an.",
+				"vi": "Chuyến tàu đến lúc 9 giờ.",
+				"note": "ankommen → kommt ... an"
+			}
+		],
+		"drills": [
+			{
+				"prompt": "Chọn câu đúng với động từ 'aufstehen' (thức dậy):",
+				"options": [
+					"Ich aufstehe um 6 Uhr.",
+					"Ich stehe um 6 Uhr auf.",
+					"Ich auf um 6 Uhr stehe.",
+					"Ich stehen um 6 Uhr auf."
+				],
+				"answer": "Ich stehe um 6 Uhr auf.",
+				"explanation": "Động từ gốc 'stehe' chia ở vị trí 2, tiền tố 'auf' tách ra đứng cuối câu."
+			},
+			{
+				"prompt": "Với 'einkaufen' (mua sắm), điền từ còn thiếu: Wir ___ morgen ___.",
+				"options": [
+					"ein ... kaufen",
+					"kaufen ... ein",
+					"kauft ... ein",
+					"einkaufen ..."
+				],
+				"answer": "kaufen ... ein",
+				"explanation": "Chia 'kaufen' với 'wir' ở vị trí 2, đẩy 'ein' xuống cuối câu."
+			},
+			{
+				"prompt": "Khi dùng chung với Modalverb (vd: kann, muss), động từ tách xử lý thế nào?",
+				"options": [
+					"Vẫn tách tiền tố ra cuối",
+					"Không tách, giữ nguyên mẫu ở cuối câu",
+					"Đưa tiền tố lên vị trí 1",
+					"Bỏ tiền tố"
+				],
+				"answer": "Không tách, giữ nguyên mẫu ở cuối câu",
+				"explanation": "Vd: Ich muss früh aufstehen. (Giữ nguyên không tách khi đứng sau Modalverb)."
+			}
+		],
+		"completed": false
+	},
+	{
+		"slug": "kasus-nom-akk",
+		"title": "Cách: Nominativ & Akkusativ",
+		"level": "A1",
+		"summary": "Phân biệt chủ ngữ (Nominativ) và tân ngữ trực tiếp (Akkusativ). Điểm mấu chốt duy nhất ở A1: chỉ giống đực (der → den, ein → einen) đổi hình dạng.",
+		"content": "Ở trình độ A1, bạn chỉ cần nắm chắc 2 cách:\n- **Nominativ (Chủ ngữ):** Ai / cái gì đang thực hiện hành động?\n- **Akkusativ (Tân ngữ trực tiếp):** Ai / cái gì đang chịu tác động trực tiếp của động từ (như *haben, kaufen, essen, trinken, brauchen, sehen, suchen*)?\n\n### Bảng biến đổi (chỉ giống ĐỰC thay đổi!)\n| Giống | Nominativ | Akkusativ |\n|---|---|---|\n| **Maskulin** | `der / ein / kein` | **`den / einen / keinen`** |\n| **Feminin** | `die / eine / keine` | `die / eine / keine` |\n| **Neutrum** | `das / ein / kein` | `das / ein / kein` |\n| **Plural** | `die / keine` | `die / keine` |",
+		"examples": [
+			{
+				"de": "Der Mann hat einen Hund.",
+				"vi": "Người đàn ông có một con chó.",
+				"note": "der Hund (giống đực) → einen Hund"
+			},
+			{
+				"de": "Ich trinke den Kaffee.",
+				"vi": "Tôi uống ly cà phê đó.",
+				"note": "der Kaffee → den Kaffee (Akkusativ)"
+			},
+			{
+				"de": "Sie kauft eine Tasche.",
+				"vi": "Cô ấy mua một cái túi.",
+				"note": "die Tasche không đổi ở Akkusativ"
+			}
+		],
+		"drills": [
+			{
+				"prompt": "Chọn mạo từ đúng cho 'der Apfel' (giống đực): Ich esse ___ Apfel.",
+				"options": [
+					"ein",
+					"eine",
+					"einen",
+					"der"
+				],
+				"answer": "einen",
+				"explanation": "Động từ 'essen' cần tân ngữ Akkusativ; 'ein' giống đực đổi thành 'einen'."
+			},
+			{
+				"prompt": "Chọn mạo từ đúng cho 'das Wasser' (giống trung): Er trinkt ___ Wasser.",
+				"options": [
+					"den",
+					"das",
+					"der",
+					"einen"
+				],
+				"answer": "das",
+				"explanation": "Giống trung (das) không thay đổi giữa Nominativ và Akkusativ."
+			},
+			{
+				"prompt": "Động từ nào sau đây luôn đi với tân ngữ Akkusativ?",
+				"options": [
+					"sein",
+					"haben",
+					"bleiben",
+					"werden"
+				],
+				"answer": "haben",
+				"explanation": "Sau 'haben' luôn dùng Akkusativ (vd: Ich habe einen Tisch)."
+			}
+		],
+		"completed": false
+	},
+	{
+		"slug": "satzbau-fragen",
+		"title": "Trật tự câu (Satzbau) & Câu hỏi",
+		"level": "A1",
+		"summary": "Quy tắc vàng V2 (động từ chia luôn ở vị trí 2), câu hỏi W-Fragen và câu hỏi Yes/No (Ja/Nein-Fragen).",
+		"content": "### 1. Câu trần thuật: Quy tắc V2\nĐộng từ đã chia **luôn luôn đứng ở vị trí số 2** (không nhất thiết là chữ số 2, mà là thành phần số 2). Nếu đưa thời gian lên đầu câu, chủ ngữ phải lùi về sau động từ.\n- *Ich **gehe** heute ins Kino.*\n- *Heute **gehe** ich ins Kino.*\n\n### 2. Câu hỏi có từ để hỏi (W-Fragen)\n`Từ để hỏi (W)` + `Động từ (vị trí 2)` + `Chủ ngữ` + ...?\n- **Wer** (Ai), **Was** (Cái gì), **Wo** (Ở đâu), **Woher** (Từ đâu), **Wohin** (Đi đâu), **Wann** (Khi nào), **Wie** (Như thế nào), **Warum** (Tại sao).\n\n### 3. Câu hỏi Yes/No (Ja/Nein-Fragen)\nĐảo **động từ lên vị trí số 1**: `Động từ` + `Chủ ngữ` + ...?",
+		"examples": [
+			{
+				"de": "Morgen fahre ich nach München.",
+				"vi": "Ngày mai tôi đi München.",
+				"note": "Morgen (1) + fahre (2) + ich (3)"
+			},
+			{
+				"de": "Woher kommst du?",
+				"vi": "Bạn đến từ đâu?",
+				"note": "W-Frage: động từ vẫn ở vị trí 2"
+			},
+			{
+				"de": "Sprichst du Deutsch?",
+				"vi": "Bạn có nói tiếng Đức không?",
+				"note": "Yes/No: động từ ở vị trí 1"
+			}
+		],
+		"drills": [
+			{
+				"prompt": "Chọn câu có trật tự từ đúng theo quy tắc V2:",
+				"options": [
+					"Heute ich gehe arbeiten.",
+					"Heute gehe ich arbeiten.",
+					"Heute arbeiten ich gehe.",
+					"Gehe heute ich arbeiten."
+				],
+				"answer": "Heute gehe ich arbeiten.",
+				"explanation": "Khi 'Heute' ở vị trí 1, động từ 'gehe' vẫn phải giữ vị trí 2, 'ich' lùi xuống vị trí 3."
+			},
+			{
+				"prompt": "Từ để hỏi nào dùng để hỏi 'Bạn đến từ đâu?'",
+				"options": [
+					"Wo",
+					"Woher",
+					"Wohin",
+					"Wann"
+				],
+				"answer": "Woher",
+				"explanation": "'Wo' = ở đâu, 'Woher' = từ đâu đến, 'Wohin' = đi đâu."
+			},
+			{
+				"prompt": "Trong câu hỏi Yes/No, động từ đã chia đứng ở vị trí nào?",
+				"options": [
+					"Vị trí số 1",
+					"Vị trí số 2",
+					"Cuối câu",
+					"Sau chủ ngữ"
+				],
+				"answer": "Vị trí số 1",
+				"explanation": "Câu hỏi Ja/Nein luôn đưa động từ chia lên đầu câu (vd: Hast du Zeit?)."
+			}
+		],
+		"completed": false
+	},
+	{
+		"slug": "verneinung-possessiv",
+		"title": "Phủ định (nicht / kein) & Mạo từ sở hữu",
+		"level": "A1",
+		"summary": "Khi nào dùng 'kein' vs 'nicht' để phủ định, cùng cách dùng mạo từ sở hữu (mein, dein, sein, ihr).",
+		"content": "### 1. Phân biệt `kein` và `nicht`\n- Dùng **`kein / keine / keinen`** để phủ định **danh từ không xác định** (tương đương *ein/eine*) hoặc **danh từ không có mạo từ** (vd: *Zeit, Geld, Hunger*).\n- Dùng **`nicht`** để phủ định **động từ, tính từ, trạng từ, tên riêng** hoặc **danh từ có mạo từ xác định** (`der/die/das`, `mein/dein`).\n\n### 2. Mạo từ sở hữu cơ bản (Possessivartikel)\nChia đuôi giống hệt **`ein / eine`** (thêm `-e` cho giống cái và số nhiều; thêm `-en` cho giống đực Akkusativ):\n- **ich** → `mein` (của tôi)\n- **du** → `dein` (của bạn)\n- **er / es** → `sein` (của anh ấy/nó)\n- **sie (cô ấy)** → `ihr` (của cô ấy)",
+		"examples": [
+			{
+				"de": "Ich habe keine Zeit.",
+				"vi": "Tôi không có thời gian.",
+				"note": "die Zeit không có mạo từ → keine"
+			},
+			{
+				"de": "Das Essen ist nicht gut.",
+				"vi": "Món ăn không ngon.",
+				"note": "Phủ định tính từ 'gut' → nicht"
+			},
+			{
+				"de": "Das ist meine Schwester.",
+				"vi": "Đây là chị/em gái tôi.",
+				"note": "die Schwester → meine"
+			}
+		],
+		"drills": [
+			{
+				"prompt": "Chọn từ phủ định đúng: Ich habe ___ Auto.",
+				"options": [
+					"nicht",
+					"kein",
+					"keine",
+					"keinen"
+				],
+				"answer": "kein",
+				"explanation": "'das Auto' (giống trung) ở Akkusativ dùng 'kein' để phủ định."
+			},
+			{
+				"prompt": "Chọn từ phủ định đúng: Er wohnt ___ in Berlin.",
+				"options": [
+					"kein",
+					"keine",
+					"nicht",
+					"keinen"
+				],
+				"answer": "nicht",
+				"explanation": "Phủ định địa điểm/động từ (không sống ở Berlin) thì dùng 'nicht'."
+			},
+			{
+				"prompt": "Với chủ ngữ 'du', chọn mạo từ sở hữu đúng cho 'die Mutter': Das ist ___ Mutter.",
+				"options": [
+					"dein",
+					"deine",
+					"deinen",
+					"mein"
+				],
+				"answer": "deine",
+				"explanation": "'du' → dein; vì 'die Mutter' là giống cái nên thêm đuôi -e → deine."
+			}
+		],
+		"completed": false
+	}
+]
