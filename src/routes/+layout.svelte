@@ -7,7 +7,7 @@
 	import { onMount, type Snippet } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { seedIfEmpty } from '#lib/db.ts';
+	import { initDb } from '#lib/db.ts';
 	import { ui } from '#lib/ui.svelte.ts';
 
 	let { children }: { children: Snippet } = $props();
@@ -24,7 +24,7 @@
 
 	onMount(() => {
 		navigator.storage?.persist?.().catch(() => {});
-		seedIfEmpty().then(
+		initDb().then(
 			() => (ready = true),
 			(e) => (failed = String(e))
 		);
