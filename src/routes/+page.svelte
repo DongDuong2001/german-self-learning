@@ -3,6 +3,9 @@
 	import { db } from '#lib/db.ts';
 	import { exportBackup, parseImport } from '#lib/backup.ts';
 	import { addWords, replaceAll } from '#lib/db.ts';
+	import { loadGoal, saveGoal } from '#lib/goal.ts';
+	import { dailyQueue, GOALS, MODE_TITLE, planModes, type Mode } from '#lib/quiz-engine.ts';
+	import { canSpeak } from '#lib/tts.ts';
 	import { localDate } from '#lib/srs.ts';
 	import { streak } from '#lib/streak.ts';
 
@@ -13,13 +16,28 @@
 		return () => clearInterval(t);
 	});
 
+	let goal = $state(loadGoal());
+
+	const tally = <T extends string>(list: T[]) => [
+		...list.reduce((m, x) => m.set(x, (m.get(x) ?? 0) + 1), new Map<T, number>())
+	];
+
 	const desk = $derived.by(() => {
-		const at = now;
-		return liveQuery(async () => ({
-			due: await db.vocab.where('nextReview').belowOrEqual(localDate(at)).count(),
-			total: await db.vocab.count(),
-			dates: (await db.logs.orderBy('date').keys()) as string[]
-		}));
+		const today = localDate(now);
+		const target = goal;
+		return liveQuery(async () => {
+			const vocab = await db.vocab.toArray();
+			const reviewed = (await db.logs.get({ date: today }))?.reviewedCount ?? 0;
+			const queue = dailyQueue(vocab, { today, goal: target, reviewed });
+			return {
+				due: queue.length,
+				total: vocab.length,
+				reviewed,
+				categories: tally(queue.map((c) => c.category || 'other')),
+				modes: tally<Mode>(planModes(queue, vocab, { today, canSpeak: canSpeak() })),
+				dates: (await db.logs.orderBy('date').keys()) as string[]
+			};
+		});
 	});
 
 	const week = $derived(streak($desk?.dates ?? [], now));
@@ -75,19 +93,42 @@
 			{$desk?.due ?? '·'}
 		</p>
 		<p class="mt-4 font-serif text-2xl italic">
-			{$desk?.due === 1 ? 'card is' : 'cards are'} waiting
+			{$desk?.due === 1 ? 'card' : 'cards'} in today's mix
 		</p>
+		<p class="label mt-3">{$desk?.reviewed ?? 0} reviewed today · {$desk?.total ?? 0} words</p>
 	</div>
 
 	<div class="flex flex-col justify-end gap-8 border-hairline md:border-l md:pl-10">
-		<div>
+		<fieldset class="flex items-center gap-4">
+			<legend class="label">Daily goal</legend>
+			{#each GOALS as g (g)}
+				<label class="mt-2 flex min-h-11 items-center gap-1.5 font-mono text-sm">
+					<input type="radio" name="goal" value={g} bind:group={goal} onchange={() => saveGoal(g)} />{g}
+				</label>
+			{/each}
+		</fieldset>
+
+		<div class="flex flex-wrap gap-3">
 			{#if $desk?.due}
-				<a href="/review" class="btn btn-solid inline-block px-8 py-4 text-base">Start Review →</a>
+				<a href="/review" class="btn btn-solid inline-block px-8 py-4 text-base">Start Daily Session →</a>
 			{:else}
-				<p class="text-muted">Nothing due. {$desk?.total ?? 0} words in your notebook.</p>
-				<a href="/grammar" class="btn mt-4 inline-block">Read some grammar</a>
+				<p class="w-full text-muted">Today's goal is done.</p>
 			{/if}
+			<a href="/review?extra" class="btn inline-block py-4">Extra Random Drill</a>
 		</div>
+
+		{#if $desk?.due}
+			<dl class="space-y-2 text-sm">
+				<div>
+					<dt class="label">Categories</dt>
+					<dd class="font-mono text-xs">{$desk.categories.map(([name, n]) => `${name} ${n}`).join(' · ')}</dd>
+				</div>
+				<div>
+					<dt class="label">Exercises</dt>
+					<dd>{$desk.modes.map(([mode, n]) => `${MODE_TITLE[mode]} ${n}`).join(' · ')}</dd>
+				</div>
+			</dl>
+		{/if}
 
 		<div class="border-t border-hairline pt-5">
 			<p class="label">Last 7 days · {week.run}-day streak</p>
