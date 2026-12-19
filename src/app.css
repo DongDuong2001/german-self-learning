@@ -1,0 +1,197 @@
+@import 'tailwindcss';
+
+:root {
+	color-scheme: light;
+
+	/* --- Surface & Ink (Light Paper Mode) --- */
+	--bg-paper: #f7f4ee;
+	--bg-elevated: #efece4;
+	--bg-card: #fcfaf6;
+	--ink-primary: #1a1918;
+	--ink-secondary: #5c5852;
+	--ink-muted: #8c867c;
+	--border-hairline: #d8d3c8;
+
+	/* --- Bauhaus Semantic Genus Accents --- */
+	--genus-der: #2b4c7e; /* Deep Prussian Blue (Maskulin) */
+	--genus-der-soft: #e8edf4;
+	--genus-die: #9e3b33; /* Terracotta Crimson (Feminin) */
+	--genus-die-soft: #f6eae9;
+	--genus-das: #2e5a44; /* Forest Sage (Neutrum) */
+	--genus-das-soft: #e8f0ec;
+
+	/* --- Typography --- */
+	--font-serif: 'Instrument Serif', Georgia, serif;
+	--font-sans: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+	--font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme='light']) {
+		color-scheme: dark;
+		--bg-paper: #161614;
+		--bg-elevated: #1f1e1b;
+		--bg-card: #1b1a18;
+		--ink-primary: #eae6df;
+		--ink-secondary: #a6a197;
+		--ink-muted: #706b62;
+		--border-hairline: #2f2d28;
+
+		/* Dịu hơn trên nền tối để không bị chói */
+		--genus-der: #7ca2d8;
+		--genus-der-soft: #1e2836;
+		--genus-die: #df7b72;
+		--genus-die-soft: #36211f;
+		--genus-das: #7ab396;
+		--genus-das-soft: #1e2e26;
+	}
+}
+
+/* Cho phép toggle dark/light thủ công qua data-theme */
+[data-theme='dark'] {
+	color-scheme: dark;
+	--bg-paper: #161614;
+	--bg-elevated: #1f1e1b;
+	--bg-card: #1b1a18;
+	--ink-primary: #eae6df;
+	--ink-secondary: #a6a197;
+	--ink-muted: #706b62;
+	--border-hairline: #2f2d28;
+	--genus-der: #7ca2d8;
+	--genus-der-soft: #1e2836;
+	--genus-die: #df7b72;
+	--genus-die-soft: #36211f;
+	--genus-das: #7ab396;
+	--genus-das-soft: #1e2e26;
+}
+
+/* Tailwind names for the tokens above. `muted` is ink-secondary: ink-muted is too faint for small text. */
+@theme inline {
+	--color-paper: var(--bg-paper);
+	--color-elevated: var(--bg-elevated);
+	--color-card: var(--bg-card);
+	--color-ink: var(--ink-primary);
+	--color-muted: var(--ink-secondary);
+	--color-hairline: var(--border-hairline);
+	--color-die: var(--genus-die);
+	--color-das: var(--genus-das);
+}
+
+html,
+body {
+	background-color: var(--bg-paper);
+	color: var(--ink-primary);
+	font-family: var(--font-sans);
+	-webkit-font-smoothing: antialiased;
+	margin: 0;
+}
+
+@layer base {
+	h1,
+	h2,
+	h3 {
+		font-family: var(--font-serif);
+		letter-spacing: -0.01em;
+	}
+	:focus-visible {
+		outline: 2px solid var(--ink-primary);
+		outline-offset: 3px;
+	}
+	button:not(:disabled) {
+		cursor: pointer;
+	}
+}
+
+@layer components {
+	.label {
+		font-family: var(--font-mono);
+		font-size: 0.6875rem;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: var(--ink-secondary);
+	}
+	.btn {
+		border: 1px solid var(--ink-primary);
+		border-radius: 0.375rem;
+		padding: 0.5rem 1rem;
+		font-size: 0.875rem;
+		font-weight: 600;
+		transition:
+			background-color 0.15s,
+			color 0.15s,
+			transform 0.1s;
+	}
+	.btn:hover:not(:disabled) {
+		background: var(--ink-primary);
+		color: var(--bg-paper);
+	}
+	.btn:active:not(:disabled) {
+		transform: translateY(1px);
+	}
+	.btn:disabled {
+		opacity: 0.4;
+	}
+	.btn-solid {
+		background: var(--ink-primary);
+		color: var(--bg-paper);
+	}
+	.btn-solid:hover:not(:disabled) {
+		opacity: 0.85;
+	}
+	.field {
+		font-family: var(--font-sans);
+		letter-spacing: normal;
+		text-transform: none;
+		width: 100%;
+		border: 0;
+		border-bottom: 1px solid var(--border-hairline);
+		background: transparent;
+		padding: 0.5rem 0;
+	}
+	.field:focus {
+		border-bottom-color: var(--ink-primary);
+	}
+}
+
+/* Utility classes dùng lại nhanh */
+.font-editorial {
+	font-family: var(--font-serif);
+}
+
+.font-mono-meta {
+	font-family: var(--font-mono);
+	font-variant-numeric: tabular-nums;
+}
+
+/* layered so that utilities such as max-sm:hidden can override it */
+@layer components {
+	.kbd-hint {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		padding: 0.1rem 0.4rem;
+		font-family: var(--font-mono);
+		font-size: 0.7rem;
+		line-height: 1.2;
+		border: 1px solid var(--border-hairline);
+		border-radius: 4px;
+		background: var(--bg-elevated);
+		color: var(--ink-secondary);
+	}
+}
+
+/* Màu theo giống danh từ */
+.genus-der { color: var(--genus-der); }
+.genus-die { color: var(--genus-die); }
+.genus-das { color: var(--genus-das); }
+
+.badge-der { background: var(--genus-der-soft); color: var(--genus-der); border: 1px solid color-mix(in srgb, var(--genus-der) 25%, transparent); }
+.badge-die { background: var(--genus-die-soft); color: var(--genus-die); border: 1px solid color-mix(in srgb, var(--genus-die) 25%, transparent); }
+.badge-das { background: var(--genus-das-soft); color: var(--genus-das); border: 1px solid color-mix(in srgb, var(--genus-das) 25%, transparent); }
+
+@media (prefers-reduced-motion: reduce) {
+	* {
+		transition: none !important;
+		animation: none !important;
+	}
+}
