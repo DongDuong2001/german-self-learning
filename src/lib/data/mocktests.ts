@@ -27,8 +27,8 @@ export interface MockTest {
 }
 
 const RF = ['Richtig', 'Falsch'];
-const rf = (q: string, right: boolean, why: string, audio?: string): Item => ({ q, options: RF, answer: right ? 0 : 1, why, audio });
-const mc = (q: string, options: string[], answer: number, why: string, audio?: string): Item => ({ q, options, answer, why, audio });
+export const rf = (q: string, right: boolean, why: string, audio?: string): Item => ({ q, options: RF, answer: right ? 0 : 1, why, audio });
+export const mc = (q: string, options: string[], answer: number, why: string, audio?: string): Item => ({ q, options, answer, why, audio });
 
 const H1 = 'Nghe và chọn đáp án đúng.';
 const H2 = 'Nghe thông báo. Câu sau đúng (Richtig) hay sai (Falsch)?';
