@@ -1,6 +1,7 @@
 import { Dexie, type EntityTable } from 'dexie';
 import { localDate, newSrs, review, type Rating, type SrsState } from './srs.ts';
 import { isNew } from './quiz-engine.ts';
+import type { Progress } from './progress.ts';
 import notes from './data/seed-a1-grammar.json';
 import seed from './data/seed-a1-vocab.json';
 
@@ -58,6 +59,8 @@ export interface UserData {
 	/** slugs of completed grammar topics */
 	completed: string[];
 	logs: Omit<ReviewLog, 'id'>[];
+	/** mistakes, speaking schedule and scores; absent in older backups */
+	progress?: Progress;
 }
 
 // A new database name: the first release used different primary keys, which Dexie cannot alter.
@@ -65,7 +68,7 @@ export const db = new Dexie('werkbuch2') as Dexie & {
 	vocab: EntityTable<Vocab, 'id'>;
 	grammar: EntityTable<Grammar, 'id'>;
 	logs: EntityTable<ReviewLog, 'id'>;
-	meta: EntityTable<{ key: string }, 'key'>;
+	meta: EntityTable<{ key: string; value?: unknown }, 'key'>;
 };
 
 db.version(1).stores({
@@ -148,7 +151,8 @@ const OLD_SLUGS: Record<string, string> = {
 
 /** Replaces words, review log and grammar ticks in one transaction. */
 export function replaceAll(data: UserData): Promise<void> {
-	return db.transaction('rw', db.vocab, db.grammar, db.logs, async () => {
+	return db.transaction('rw', db.vocab, db.grammar, db.logs, db.meta, async () => {
+		if (data.progress) await db.meta.put({ key: 'progress', value: data.progress });
 		await db.vocab.clear();
 		await db.logs.clear();
 		await db.vocab.bulkAdd(data.vocab);
