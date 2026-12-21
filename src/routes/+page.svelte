@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { liveQuery } from 'dexie';
+	import { onMount } from 'svelte';
 	import { db } from '#lib/db.ts';
 	import { exportBackup, parseImport } from '#lib/backup.ts';
 	import { addWords, replaceAll } from '#lib/db.ts';
@@ -7,6 +8,8 @@
 	import { dailyQueue, GOALS, MODE_TITLE, planModes, type Mode } from '#lib/quiz-engine.ts';
 	import { canSpeak } from '#lib/tts.ts';
 	import { localDate } from '#lib/srs.ts';
+	import { loadProgress, markExported } from '#lib/progress.ts';
+	import { reminderIcs } from '#lib/reminder.ts';
 	import { streak } from '#lib/streak.ts';
 
 	let now = $state(Date.now());
@@ -44,6 +47,42 @@
 	const today = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
 
 	let message = $state('');
+	/** undefined until read, null when never exported */
+	let lastExport = $state<string | null | undefined>(undefined);
+	let remindAt = $state('19:00');
+
+	onMount(async () => {
+		lastExport = (await loadProgress()).lastExport ?? null;
+		try {
+			remindAt = localStorage.getItem('remindAt') ?? remindAt;
+		} catch {
+			// private mode: keep the default
+		}
+	});
+
+	// only people who have studied are nagged, and only after a week without a backup
+	const stale = $derived(
+		lastExport !== undefined && !!$desk?.dates.length && (!lastExport || (Date.parse(localDate(now)) - Date.parse(lastExport)) / 864e5 > 7)
+	);
+
+	function remind() {
+		try {
+			const blob = new Blob([reminderIcs(remindAt)], { type: 'text/calendar' });
+			const a = document.createElement('a');
+			a.href = URL.createObjectURL(blob);
+			a.download = 'werkbuch-daily-reminder.ics';
+			a.click();
+			setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+			try {
+				localStorage.setItem('remindAt', remindAt);
+			} catch {
+				// the choice just lasts for this visit
+			}
+			message = `Reminder file downloaded. Open it to add a daily ${remindAt} event to your calendar.`;
+		} catch (e) {
+			message = e instanceof Error ? e.message : String(e);
+		}
+	}
 	let picker: HTMLInputElement;
 
 	async function download() {
@@ -53,6 +92,8 @@
 		a.download = `werkbuch-${localDate()}.json`;
 		a.click();
 		setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+		await markExported();
+		lastExport = localDate();
 		message = 'Backup downloaded.';
 	}
 
@@ -155,5 +196,16 @@
 		<textarea class="mt-3 w-full rounded-md border border-hairline bg-card p-3 font-mono text-xs" rows="6" aria-label="JSON to import" placeholder={'[{ "word": "Tisch", "article": "der", "meaning": "cái bàn" }]'} bind:value={pasted}></textarea>
 		<button type="button" class="btn mt-2" disabled={!pasted.trim()} onclick={() => load(pasted)}>Import pasted</button>
 	</details>
+	{#if stale}
+		<p class="w-full border-l-2 border-die pl-3 text-sm">
+			Your progress lives only on this device. {lastExport ? `Your last backup was on ${lastExport}.` : 'You have never exported a backup.'} Press Export JSON now.
+		</p>
+	{/if}
+	<div class="flex w-full flex-wrap items-center gap-3 border-t border-hairline pt-4">
+		<h2 class="label mr-auto">Daily reminder</h2>
+		<input type="time" class="field w-32" aria-label="Reminder time" bind:value={remindAt} />
+		<button type="button" class="btn" onclick={remind}>Add to calendar</button>
+		<p class="w-full text-sm text-muted">Downloads a calendar file that repeats every day. Open it on your phone and the calendar app does the reminding.</p>
+	</div>
 	<p role="status" class="w-full text-sm text-muted">{message}</p>
 </section>
