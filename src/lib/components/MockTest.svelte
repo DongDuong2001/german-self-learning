@@ -3,7 +3,7 @@
 	import { matches, type MockTest, type Part } from '#lib/data/mocktests.ts';
 	import { canSpeak, speak, stopSpeaking } from '#lib/tts.ts';
 
-	let { test }: { test: MockTest } = $props();
+	let { test, only }: { test: MockTest; only?: string[] } = $props();
 
 	const SKILLS = [
 		['listening', 'Hören'],
@@ -13,6 +13,9 @@
 	] as const;
 
 	let skill = $state<(typeof SKILLS)[number][0]>('listening');
+	// `only` limits the tabs, e.g. to Lesen for the single reading exercises
+	const shown = $derived(only ? SKILLS.filter(([id]) => only.includes(id)) : SKILLS);
+	const active = $derived(shown.some(([id]) => id === skill) ? skill : shown[0][0]);
 	/** sections whose answers are revealed */
 	let checked = $state<Record<string, boolean>>({});
 	let picked = $state<Record<string, number>>({});
@@ -41,16 +44,16 @@
 </script>
 
 <div class="mt-6 flex flex-wrap gap-x-6 border-b border-hairline" role="group" aria-label="Skill">
-	{#each SKILLS as [id, name] (id)}
-		<button type="button" lang="de" class="border-b-2 border-transparent py-2 font-serif text-2xl aria-pressed:border-ink" aria-pressed={skill === id} onclick={() => { stopSpeaking(); skill = id; }}>
+	{#each shown as [id, name] (id)}
+		<button type="button" lang="de" class="border-b-2 border-transparent py-2 font-serif text-2xl aria-pressed:border-ink" aria-pressed={active === id} onclick={() => { stopSpeaking(); skill = id; }}>
 			{name}
 		</button>
 	{/each}
 </div>
 
-{#if skill === 'listening' || skill === 'reading'}
-	{@render choices(skill)}
-{:else if skill === 'writing'}
+{#if active === 'listening' || active === 'reading'}
+	{@render choices(active)}
+{:else if active === 'writing'}
 	<section class="mt-8">
 		<h3 class="text-2xl">Teil 1 · Formular</h3>
 		<p class="mt-3 max-w-prose leading-relaxed" lang="de">{test.form.text}</p>
