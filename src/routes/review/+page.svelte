@@ -3,6 +3,7 @@
 	import { page } from '$app/state';
 	import { loadGoal } from '#lib/goal.ts';
 	import { db, rateCard, type Vocab } from '#lib/db.ts';
+	import { noteMistake } from '#lib/progress.ts';
 	import {
 		buildExercise,
 		dailyExercise,
@@ -91,6 +92,9 @@
 		if (!card || saving) return false;
 		saving = true;
 		try {
+			// a failed card goes into the mistake notebook as well as back into this session
+			if (rating === 'again')
+				noteMistake({ key: `word:${card.id}`, kind: 'word', prompt: card.meaning, answer: `${card.article} ${card.word}`.trim(), note: card.exampleDe, say: card.word }).catch(() => {});
 			const next = await rateCard(card.id, rating);
 			// a failed card returns at the end of this session
 			requeue = rating === 'again' ? next : undefined;
