@@ -7,6 +7,7 @@ import {
 	type UserData,
 	type WordInput
 } from './db.ts';
+import { cleanProgress } from './progress.ts';
 
 export interface Backup extends UserData {
 	app: 'werkbuch';
@@ -103,7 +104,8 @@ export function parseImport(input: string): Imported {
 			data: {
 				vocab: rows(data.vocab, VOCAB, 'vocab', 'id'),
 				completed: data.completed,
-				logs: rows(data.logs, LOG, 'logs', 'date')
+				logs: rows(data.logs, LOG, 'logs', 'date'),
+				progress: data.progress === undefined ? undefined : cleanProgress(data.progress)
 			}
 		};
 	}
@@ -111,11 +113,12 @@ export function parseImport(input: string): Imported {
 }
 
 export function exportBackup(): Promise<Backup> {
-	return db.transaction('r', db.vocab, db.grammar, db.logs, async () => ({
+	return db.transaction('r', db.vocab, db.grammar, db.logs, db.meta, async () => ({
 		app: 'werkbuch' as const,
 		version: 2 as const,
 		vocab: await db.vocab.toArray(),
 		completed: (await db.grammar.where('completed').equals(1).toArray()).map((g) => g.slug),
-		logs: (await db.logs.toArray()).map(({ date, reviewedCount }) => ({ date, reviewedCount }))
+		logs: (await db.logs.toArray()).map(({ date, reviewedCount }) => ({ date, reviewedCount })),
+		progress: cleanProgress((await db.meta.get('progress'))?.value)
 	}));
 }
