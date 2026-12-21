@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
 	import { matches, type MockTest, type Part } from '#lib/data/mocktests.ts';
+	import { noteMistake, recordScore } from '#lib/progress.ts';
 	import { canSpeak, speak, stopSpeaking } from '#lib/tts.ts';
 
 	let { test, only }: { test: MockTest; only?: string[] } = $props();
@@ -30,6 +31,19 @@
 		items(test[section]).filter((item, i) => picked[`${section}-${i}`] === item.answer).length;
 	/** position of an item counted across the parts of its section */
 	const number = (parts: Part[], p: number, i: number) => items(parts.slice(0, p)).length + i;
+
+	/** reveals the answers, saves the score and keeps every wrong question in the mistake notebook */
+	function finish(section: string) {
+		checked[section] = true;
+		if (section === 'writing') return void recordScore(`${test.id}:writing`, formScore, test.form.fields.length).catch(() => {});
+		const s = section as 'listening' | 'reading';
+		const all = items(test[s]);
+		recordScore(`${test.id}:${s}`, score(s), all.length).catch(() => {});
+		all.forEach((item, i) => {
+			if (picked[`${s}-${i}`] === item.answer) return;
+			noteMistake({ key: `test:${test.id}:${s}:${i}`, kind: 'test', prompt: item.q, answer: item.options[item.answer]!, note: item.why, say: item.audio }).catch(() => {});
+		});
+	}
 
 	function reset(section: string) {
 		checked[section] = false;
@@ -158,7 +172,7 @@
 		{#if checked[section]}
 			<button type="button" class="btn" onclick={() => reset(section)}>Try again</button>
 		{:else}
-			<button type="button" class="btn btn-solid" onclick={() => (checked[section] = true)}>Check answers</button>
+			<button type="button" class="btn btn-solid" onclick={() => finish(section)}>Check answers</button>
 		{/if}
 		<p role="status" class="font-semibold">{checked[section] ? result : ''}</p>
 	</div>
