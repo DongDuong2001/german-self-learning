@@ -17,7 +17,8 @@
 		{ href: '/vocab', label: 'Vocab', key: 'v' },
 		{ href: '/grammar', label: 'Grammar', key: 'g' },
 		{ href: '/tests', label: 'Tests', key: 't' },
-		{ href: '/speak', label: 'Speak', key: 's' }
+		{ href: '/speak', label: 'Speak', key: 's' },
+		{ href: '/practice', label: 'Practice', key: 'p' }
 	] as const;
 
 	// phone tab bar: the desk plus the same four pages, as 24px line icons
@@ -27,7 +28,7 @@
 		{ href: '/vocab', label: 'Vocab', icon: 'M12 6c-2-2-5-2-9-1v14c4-1 7-1 9 1 2-2 5-2 9-1V5c-4-1-7-1-9 1zm0 0v14' },
 		{ href: '/grammar', label: 'Grammar', icon: 'M4 6h16M4 10h10M4 14h16M4 18h10' },
 		{ href: '/tests', label: 'Tests', icon: 'M9 4H5v17h14V4h-4M9 3h6v4H9zM8.5 14l2.5 2.5 4.5-5' },
-		{ href: '/speak', label: 'Speak', icon: 'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM6 11a6 6 0 0 0 12 0M12 17v4' }
+		{ href: '/practice', label: 'Practice', icon: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z' }
 	] as const;
 
 	let ready = $state(false);
